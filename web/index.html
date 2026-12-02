@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlassFormAI — Metallic Glass Research Workspace</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">GLASSFORM AI</div>
+        <div class="brand-sub">CRYSTAL DOMAIN</div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-tab="overview">Overview</button>
+        <button class="nav-item" data-tab="predictor">Alloy predictor</button>
+        <button class="nav-item" data-tab="results">GFA results</button>
+        <button class="nav-item" data-tab="evaluation">Model evaluation</button>
+        <button class="nav-item" data-tab="explainability">Explainability</button>
+        <button class="nav-item" data-tab="optimization">Alloy optimization</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="footer-label">GLASSFORMAI</div>
+        <div class="footer-sub">Live ML Workspace</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <span class="topbar-kicker">MATERIALS RESEARCH WORKSPACE</span>
+        <span class="badge-live" id="statusBadge">LIVE ML MODELS</span>
+      </header>
+
+      <main class="content">
+        <!-- 1. OVERVIEW -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="card hero-card">
+            <h1>Discover metallic glasses</h1>
+            <p class="subtitle">Machine learning for alloy composition, glass-forming ability, and thermal stability.
+            </p>
+
+            <div class="stat-grid-4">
+              <div class="stat-box">
+                <div class="stat-label">GFA classification</div>
+                <div class="stat-value" id="ov-clf-total">—</div>
+                <div class="stat-meta" id="ov-clf-meta">dataset_01.csv</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Tl records</div>
+                <div class="stat-value" id="ov-tl-total">—</div>
+                <div class="stat-meta">Liquidus temperature</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Tx records</div>
+                <div class="stat-value" id="ov-tx-total">—</div>
+                <div class="stat-meta">Crystallization</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Tg records</div>
+                <div class="stat-value" id="ov-tg-total">—</div>
+                <div class="stat-meta">Glass transition</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="banner-indigo">
+            <h2>Predict. Interpret. Optimize.</h2>
+            <p>Composition-driven screening of metallic glass candidates using trained RandomForest, ExtraTrees, and
+              XGBoost models.</p>
+            <div class="pill-row">
+              <span class="pill" id="ov-pill-summary">132 MagpieData descriptors &rarr; 40 selected &rarr; GFA
+                classification &amp; thermal regression</span>
+            </div>
+            <button class="btn-white" id="btnStartPrediction">Start alloy prediction &rarr;</button>
+          </div>
+
+          <div class="card">
+            <h3>Production ML workflow</h3>
+            <p class="muted">End-to-end pipeline connected to <code>GlassFormPredictor</code> and
+              <code>AlloyOptimizationProblem</code>.</p>
+            <div class="workflow-grid">
+              <div class="wf-step"><span class="wf-num">01</span><span class="wf-name">Alloy Input</span></div>
+              <div class="wf-step"><span class="wf-num">02</span><span class="wf-name">Featurization</span></div>
+              <div class="wf-step"><span class="wf-num">03</span><span class="wf-name">Classification</span></div>
+              <div class="wf-step"><span class="wf-num">04</span><span class="wf-name">Regression</span></div>
+              <div class="wf-step"><span class="wf-num">05</span><span class="wf-name">Optimization</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ALLOY PREDICTOR -->
+        <section class="tab-panel" id="tab-predictor">
+          <div class="page-header">
+            <h1>Configure alloy composition</h1>
+            <p class="subtitle">Enter elemental fractions or a chemical formula to run live GFA classification and
+              thermal regression.</p>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>Alloy configuration</h3>
+
+              <div class="form-group">
+                <label for="basisSelect">Composition basis</label>
+                <select id="basisSelect" class="input-control">
+                  <option value="at">Atomic percent (at.%)</option>
+                  <option value="wt">Weight percent (wt.%)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="formulaInput">Quick formula override (optional)</label>
+                <div class="inline-row">
+                  <input type="text" id="formulaInput" class="input-control"
+                    placeholder="e.g. Zr65Cu15Ni12Al8 or Al10Co21B19" />
+                  <button type="button" class="btn-secondary" id="btnParseFormula">Parse</button>
+                </div>
+              </div>
+
+              <div class="element-rows" id="elementRows"></div>
+
+              <div class="inline-row space-between" style="margin-top: 12px;">
+                <button type="button" class="btn-secondary" id="btnAddElement">+ Add element</button>
+                <div class="presets">
+                  <span class="muted small">Presets:</span>
+                  <button type="button" class="chip" data-preset="Zr65Cu15Ni12Al8">Zr65Cu15Ni12Al8</button>
+                  <button type="button" class="chip" data-preset="Al10Co21B19">Al10Co21B19</button>
+                  <button type="button" class="chip" data-preset="Cu47Ti34Zr11Ni8">Cu47Ti34Zr11Ni8</button>
+                </div>
+              </div>
+
+              <div class="validation-line" id="totalValidation">Total: 100.0% &bull; valid input</div>
+              <div class="error-banner hidden" id="predictError"></div>
+
+              <button type="button" class="btn-primary full-width" id="btnPredictGfa">Predict GFA</button>
+            </div>
+
+            <div class="card">
+              <h3>Composition preview</h3>
+              <div id="compositionBars" class="preview-bars"></div>
+              <p class="muted small" style="margin-top: 16px;">
+                Classification uses <code>matminer</code> MagpieData descriptors (40 selected features). Regression uses
+                normalized elemental fractions &amp; mixing entropy (46 features).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. GFA RESULTS -->
+        <section class="tab-panel" id="tab-results">
+          <div class="page-header">
+            <h1>Glass-forming ability results</h1>
+            <p class="subtitle">Live inference from trained <code>best_classifier.joblib</code> and
+              <code>best_regressor_{tx,tg,tl,dmax}.joblib</code>.</p>
+          </div>
+
+          <div id="resultsEmpty" class="card">
+            <p class="muted">No prediction run yet. Configure an alloy in <strong>Alloy predictor</strong> or click
+              below to run the default <code>Zr65Cu15Ni12Al8</code> alloy.</p>
+            <button type="button" class="btn-primary" id="btnRunDefaultPredict">Run prediction for
+              Zr65Cu15Ni12Al8</button>
+          </div>
+
+          <div id="resultsContent" class="hidden">
+            <div class="status-banner" id="resStatusBanner">
+              <div>
+                <div class="status-title" id="resClassTitle">—</div>
+                <div class="status-sub" id="resClassSub">—</div>
+              </div>
+              <div class="status-prob" id="resProbBadge">—</div>
+            </div>
+
+            <div class="metric-grid-3">
+              <div class="card metric-card">
+                <div class="stat-label">Tg</div>
+                <div class="metric-val" id="res-tg">—</div>
+                <div class="stat-meta">Glass transition (K)</div>
+              </div>
+              <div class="card metric-card">
+                <div class="stat-label">Tx</div>
+                <div class="metric-val" id="res-tx">—</div>
+                <div class="stat-meta">Crystallization (K)</div>
+              </div>
+              <div class="card metric-card">
+                <div class="stat-label">Tl</div>
+                <div class="metric-val" id="res-tl">—</div>
+                <div class="stat-meta">Liquidus (K)</div>
+              </div>
+              <div class="card metric-card">
+                <div class="stat-label">&Delta;Tx = Tx &minus; Tg</div>
+                <div class="metric-val" id="res-dtx">—</div>
+                <div class="stat-meta">Supercooled liquid region</div>
+              </div>
+              <div class="card metric-card">
+                <div class="stat-label">Trg = Tg / Tl</div>
+                <div class="metric-val" id="res-trg">—</div>
+                <div class="stat-meta">Reduced glass transition</div>
+              </div>
+              <div class="card metric-card">
+                <div class="stat-label">&gamma; = Tx / (Tg + Tl)</div>
+                <div class="metric-val" id="res-gamma">—</div>
+                <div class="stat-meta">GFA stability indicator</div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 16px;">
+              <div class="inline-row space-between">
+                <div>
+                  <div class="stat-label">Estimated Critical Casting Diameter (Dmax)</div>
+                  <div class="metric-val" id="res-dmax" style="margin-top: 4px;">—</div>
+                </div>
+                <button type="button" class="btn-secondary" id="btnBackToPredict">Modify composition</button>
+              </div>
+              <p class="muted small hidden" id="resDomainNote" style="margin-top: 10px;"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. MODEL EVALUATION -->
+        <section class="tab-panel" id="tab-evaluation">
+          <div class="page-header">
+            <h1>Evaluate model performance</h1>
+            <p class="subtitle">Actual 5-fold cross-validation and held-out test metrics from
+              <code>results/baseline_summary.json</code>.</p>
+          </div>
+
+          <div class="two-col" style="margin-bottom: 16px;">
+            <div class="card">
+              <div class="stat-label">Best GFA Classifier</div>
+              <div class="metric-val" id="eval-best-clf">—</div>
+              <div class="stat-meta" id="eval-best-clf-sub">—</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">Best Dmax Regressor</div>
+              <div class="metric-val" id="eval-best-dmax">—</div>
+              <div class="stat-meta" id="eval-best-dmax-sub">—</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 16px;">
+            <h3>GFA Binary Classification (dataset_01.csv)</h3>
+            <div class="table-wrap">
+              <table class="data-table" id="clfMetricsTable">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>CV ROC-AUC</th>
+                    <th>CV Accuracy</th>
+                    <th>CV F1</th>
+                    <th>Test ROC-AUC</th>
+                    <th>Test Accuracy</th>
+                    <th>Test Precision</th>
+                    <th>Test Recall</th>
+                    <th>Test F1</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 16px;">
+            <div class="inline-row space-between" style="margin-bottom: 12px;">
+              <h3>Regression Benchmarks (dataset_02.csv)</h3>
+              <div class="seg-tabs" id="regTargetTabs">
+                <button class="seg-btn active" data-target="dmax">Dmax</button>
+                <button class="seg-btn" data-target="tx">Tx</button>
+                <button class="seg-btn" data-target="tg">Tg</button>
+                <button class="seg-btn" data-target="tl">Tl</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="regMetricsTable">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>CV R&sup2; (Mean &plusmn; Std)</th>
+                    <th>CV RMSE</th>
+                    <th>CV MAE</th>
+                    <th>Test R&sup2;</th>
+                    <th>Test RMSE</th>
+                    <th>Test MAE</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="plot-grid-3" id="evalPlotsGrid"></div>
+        </section>
+
+        <!-- 5. EXPLAINABILITY -->
+        <section class="tab-panel" id="tab-explainability">
+          <div class="page-header">
+            <h1>Understand the prediction</h1>
+            <p class="subtitle">Feature selection pipeline and RandomForest feature importances from
+              <code>classification_feature_importances.csv</code>.</p>
+          </div>
+
+          <div class="card" style="margin-bottom: 16px;">
+            <h3>Feature selection pipeline</h3>
+            <div class="workflow-grid">
+              <div class="wf-step"><span class="wf-num">01</span><span class="wf-name">134 Descriptors</span></div>
+              <div class="wf-step"><span class="wf-num">02</span><span class="wf-name">Variance (&ge;1e-5)</span></div>
+              <div class="wf-step"><span class="wf-num">03</span><span class="wf-name">Correlation (&le;0.95)</span>
+              </div>
+              <div class="wf-step"><span class="wf-num">04</span><span class="wf-name">RF Importance</span></div>
+              <div class="wf-step"><span class="wf-num">05</span><span class="wf-name">Top 40 Selected</span></div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>Top 15 Ranked Features</h3>
+              <div id="featureImportanceBars" class="fi-bars"></div>
+            </div>
+            <div class="card">
+              <h3>Saved Feature Importance Plot</h3>
+              <div id="topFeaturesImgWrap" class="img-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. ALLOY OPTIMIZATION -->
+        <section class="tab-panel" id="tab-optimization">
+          <div class="page-header">
+            <h1>Optimize alloy compositions</h1>
+            <p class="subtitle">Live NSGA-II multi-objective search over <code>Zr-Cu-Ni-Al</code> using
+              <code>AlloyOptimizationProblem</code>.</p>
+          </div>
+
+          <div class="card" style="margin-bottom: 16px;">
+            <h3>Search configuration (Zr balance)</h3>
+            <div class="opt-form-grid">
+              <div class="form-group">
+                <label>Cu bounds (%)</label>
+                <div class="inline-row">
+                  <input type="number" id="cuMin" class="input-control" value="5" step="0.5" />
+                  <span>to</span>
+                  <input type="number" id="cuMax" class="input-control" value="20" step="0.5" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Ni bounds (%)</label>
+                <div class="inline-row">
+                  <input type="number" id="niMin" class="input-control" value="5" step="0.5" />
+                  <span>to</span>
+                  <input type="number" id="niMax" class="input-control" value="20" step="0.5" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Al bounds (%)</label>
+                <div class="inline-row">
+                  <input type="number" id="alMin" class="input-control" value="5" step="0.5" />
+                  <span>to</span>
+                  <input type="number" id="alMax" class="input-control" value="10" step="0.5" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Population / Generations / Min GFA</label>
+                <div class="inline-row">
+                  <input type="number" id="optPop" class="input-control" value="50" min="20" max="200"
+                    title="Population size" />
+                  <input type="number" id="optGen" class="input-control" value="40" min="10" max="300"
+                    title="Generations" />
+                  <input type="number" id="optGfa" class="input-control" value="0.50" min="0" max="0.99" step="0.05"
+                    title="Min GFA probability" />
+                </div>
+              </div>
+            </div>
+            <div class="inline-row space-between">
+              <span class="muted small">Objectives: Maximize <code>Tx</code> and <code>1 / (Tg + Tl)</code> &bull;
+                Constraint: <code>GFA_probability &ge; threshold</code></span>
+              <button type="button" class="btn-primary" id="btnRunOptimize">Run NSGA-II Optimization</button>
+            </div>
+            <div class="error-banner hidden" id="optError" style="margin-top: 10px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="inline-row space-between" style="margin-bottom: 12px;">
+              <h3 id="optTableTitle">Optimized candidates (from results/optimized_alloys.csv)</h3>
+              <span class="muted small" id="optCountBadge">—</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="optTable">
+                <thead>
+                  <tr>
+                    <th>Composition</th>
+                    <th>Tx (K)</th>
+                    <th>Tg (K)</th>
+                    <th>Tl (K)</th>
+                    <th>&gamma;</th>
+                    <th>GFA Prob.</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
