@@ -9,7 +9,11 @@ import pandas as pd
 from pymatgen.core import Composition
 from matminer.featurizers.composition import ElementProperty
 
+<<<<<<< HEAD
 from pymoo.core.problem import Problem
+=======
+from pymoo.core.problem import ElementwiseProblem
+>>>>>>> e75973569e44ac53c42c8bd2350134507535229d
 from pymoo.algorithms.moo.nsga2 import NSGA2
 from pymoo.operators.sampling.rnd import FloatRandomSampling
 from pymoo.operators.crossover.sbx import SBX
@@ -25,20 +29,34 @@ def compute_gamma(tx, tg, tl):
     return tx / (tg + tl + 1e-9)
 
 
+<<<<<<< HEAD
 class AlloyOptimizationProblem(Problem):
 
     def __init__(self, xl=None, xu=None, min_gfa: float = 0.5):
+=======
+class AlloyOptimizationProblem(ElementwiseProblem):
+
+    def __init__(self):
+>>>>>>> e75973569e44ac53c42c8bd2350134507535229d
         # Decision variables: Cu, Ni, Al (Zr is the balance).
         super().__init__(
             n_var=3,
             n_obj=2,
             n_ieq_constr=1,
+<<<<<<< HEAD
             xl=np.array([5.0, 5.0, 5.0] if xl is None else xl, dtype=float),
             xu=np.array([20.0, 20.0, 10.0] if xu is None else xu, dtype=float),
         )
 
         self.elements = ["Zr", "Cu", "Ni", "Al"]
         self.min_gfa = float(min_gfa)
+=======
+            xl=np.array([5.0, 5.0, 5.0]),
+            xu=np.array([20.0, 20.0, 10.0]),
+        )
+
+        self.elements = ["Zr", "Cu", "Ni", "Al"]
+>>>>>>> e75973569e44ac53c42c8bd2350134507535229d
 
         self.load_models()
 
@@ -61,6 +79,7 @@ class AlloyOptimizationProblem(Problem):
             MODELS_DIR / "best_classifier.joblib"
         )
 
+<<<<<<< HEAD
         # Avoid per-call joblib worker pool overhead during batched NSGA-II evaluation.
         for model in (self.tx_model, self.tg_model, self.tl_model, self.classifier):
             if hasattr(model, "n_jobs"):
@@ -81,6 +100,11 @@ class AlloyOptimizationProblem(Problem):
             ],
             dtype=float,
         )
+=======
+        self.regression_features = self.tx_model.feature_names_in_
+
+        self.featurizer = ElementProperty.from_preset("magpie")
+>>>>>>> e75973569e44ac53c42c8bd2350134507535229d
 
     def get_composition(self, x):
         """Convert Cu, Ni, Al variables into a four-element composition."""
@@ -137,6 +161,7 @@ class AlloyOptimizationProblem(Problem):
             fill_value=0.0,
         )
 
+<<<<<<< HEAD
     def _normalized_weights(self, X: np.ndarray) -> np.ndarray:
         """Convert (N, 3) [Cu, Ni, Al] array into (N, 4) normalized [Zr, Cu, Ni, Al] fractions."""
         X_arr = np.atleast_2d(np.asarray(X, dtype=float))
@@ -210,6 +235,39 @@ class AlloyOptimizationProblem(Problem):
 
         # Constraint must be <= 0 (GFA probability >= min_gfa).
         out["G"] = (self.min_gfa - gfa_probability)[:, None]
+=======
+    def _evaluate(self, x, out, *args, **kwargs):
+
+        composition = self.get_composition(x)
+
+        regression_features = self.prepare_regression_features(
+            composition
+        )
+
+        classifier_features = self.prepare_classifier_features(
+            composition
+        )
+
+        tx = self.tx_model.predict(regression_features)[0]
+        tg = self.tg_model.predict(regression_features)[0]
+        tl = self.tl_model.predict(regression_features)[0]
+
+        gfa_probability = self.classifier.predict_proba(
+            classifier_features
+        )[0][1]
+
+        # NSGA-II minimizes, so negative values maximize the objectives.
+        out["F"] = [
+            -float(tx),
+            -float(1 / (tg + tl + 1e-9)),
+        ]
+
+        # Constraint must be <= 0.
+        # GFA probability must be at least 0.5.
+        out["G"] = [
+            0.5 - float(gfa_probability)
+        ]
+>>>>>>> e75973569e44ac53c42c8bd2350134507535229d
 
 
 def run_optimization():
